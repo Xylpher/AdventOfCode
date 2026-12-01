@@ -12,6 +12,8 @@ AdventOfCode2023/Inputs/*
 !AdventOfCode2023/Inputs/.gitkeep
 AdventOfCode2025/Inputs/*
 !AdventOfCode2025/Inputs/.gitkeep
+AdventOfCode2026/Inputs/*
+!AdventOfCode2026/Inputs/.gitkeep
 
 # User-specific files
 *.rsuser
