@@ -39,7 +39,7 @@ namespace AdventOfCode2026
                     continue;
                 }
 
-                for (int i = 1; i <= code.Length; i++)
+                for (int i = 2; i <= code.Length; i++)
                 {
                     var subStrings = GetSubStringsOfLength(code, i);
                     if (subStrings.Count == 1)
@@ -80,9 +80,8 @@ namespace AdventOfCode2026
                 if (currentPos + substringLength > wholeString.Length)
                 {
                     var dif = wholeString.Length - currentPos;
-                    var substring = wholeString.Substring(currentPos, dif);
-                    while (substring.Length < substringLength)
-                        substring += "?";
+                    var substring = wholeString.Substring(currentPos, dif).PadRight(substringLength, '?');
+
                     retVal.Add(substring);
                 }
                 else
