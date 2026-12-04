@@ -50,7 +50,8 @@ namespace AdventOfCode2026
         public override string ProblemTwo()
         {
 
-            //This is no good solution, takes 48 seconds for me to run, have to go over it again
+            //This is not the best, takes 10 seconds for me to run, have to go over it again
+            //But better than the first iteration, which took 48 seconds
 
             var result = 0;
 
@@ -64,31 +65,23 @@ namespace AdventOfCode2026
             while (pointsDupe.Count() > 3)
             {
                 var point = pointsDupe.ElementAt(0);
-                //all points qualifiying for the opposite corner with no same X or Y coordinate
-                //Same dif in x an y is now obsolete bc of rotation
-                var viableOppositePoints = pointsDupe.Where(x => (point.X > 0 || x.X > 0) && (point.Y > 0 || x.Y > 0)
-                                                                && (point.X < maxX || x.X < maxX) && (point.Y < maxY || x.Y < maxY)).ToList();
-                foreach (var viableOppositePoint in viableOppositePoints)
+
+                foreach (var p2 in pointsDupe)
                 {
-                    var otherPoints = pointsDupe.Where(x => x != point && x != viableOppositePoint);
-                    foreach (var p in otherPoints)
-                    {
-                        Vector2 vector = new Vector2(p.X - point.X, p.Y - point.Y);
-                        var calculatedOppositeX = p.X - vector.Y;
-                        var calculatedOppositeY = p.Y + vector.X;
+                    if (point == p2)
+                        continue;
 
-                        if (!(calculatedOppositeX == viableOppositePoint.X && calculatedOppositeY == viableOppositePoint.Y))
-                            continue;
+                    Vector2 vectorToP2 = new Vector2(p2.X - point.X, p2.Y - point.Y);
+                    Point p3 = new Point(Convert.ToInt32(p2.X - vectorToP2.Y), Convert.ToInt32(p2.Y + vectorToP2.X));
+                    Point p4 = new Point(Convert.ToInt32(point.X - vectorToP2.Y), Convert.ToInt32(point.Y + vectorToP2.X));
 
-                        if (otherPoints.Any(x => x.X == point.X - vector.Y && x.Y == point.Y + vector.X))
-                            result++;
-
-                    }
+                    var otherPointsInList = pointsDupe.Where(x => (x.X == p2.Y && x.Y == p3.Y) || (x.X == p4.X && x.Y == p4.Y));
+                    if (otherPointsInList.Count() == 2)
+                        result++;
                 }
 
                 pointsDupe.Remove(point);
             }
-
             return result.ToString();
         }
     }
