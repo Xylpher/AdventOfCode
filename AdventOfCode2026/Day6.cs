@@ -1,4 +1,5 @@
 ﻿using AdventOfCode.Utils;
+using System.Drawing;
 
 namespace AdventOfCode2026
 {
@@ -6,8 +7,6 @@ namespace AdventOfCode2026
     {
         HashSet<Node> allNodes = new HashSet<Node>();
         Dictionary<int, IEnumerable<int>> lineValues = new Dictionary<int, IEnumerable<int>>();
-        Dictionary<Node, int> distanceCalc = new Dictionary<Node, int>();
-
         int estimatedDistance = int.MaxValue;
 
         public Day6() : base(6)
@@ -44,7 +43,7 @@ namespace AdventOfCode2026
             {
                 var distances = new Dictionary<Node, int>();
 
-                CalcDistances(node, 0, distances);
+                CalcDistances(node, null, 0, distances);
                 distancesForCorderNodes.Add(distances);
             }
 
@@ -64,7 +63,108 @@ namespace AdventOfCode2026
             return "";
         }
 
-        private void CalcDistances(Node currentNode, int distanceTraveled, Dictionary<Node, int> calcedDistances)
+        public override string ProblemTwo()
+        {
+            var node1 = allNodes.First(x => x.Id == 1);
+            var node2 = allNodes.First(x => x.Id == 2);
+            var node3 = allNodes.First(x => x.Id == 3);
+
+            var targetNode = allNodes.First(x => x.Id == 2026);
+            estimatedDistance = allNodes.Count(x => x.ConnectedNodes.Count() == 2 || x.ConnectedNodes.Count() == 3);
+
+            Dictionary<Node, int> node1Distances = new Dictionary<Node, int>();
+            Dictionary<Node, int> node2Distances = new Dictionary<Node, int>();
+            Dictionary<Node, int> node3Distances = new Dictionary<Node, int>();
+
+
+
+            CalcDistances(node1, targetNode, 0, node1Distances);
+            CalcDistances(node2, targetNode, 0, node2Distances);
+            CalcDistances(node3, targetNode, 0, node3Distances);
+
+            var distance1 = node1Distances[targetNode];
+            var distance2 = node2Distances[targetNode];
+            var distance3 = node3Distances[targetNode];
+
+            var viablePoints1 = new HashSet<Point>();
+            var p1 = new Point(47, 30);
+            var p2 = new Point(29, 59);
+            var p3 = new Point(56, 35);
+
+            var viable2026fromP1 = GetAllPointsInDistance(p1, distance1);
+            var viable2026fromP2 = GetAllPointsInDistance(p2, distance2);
+            var viable2026fromP3 = GetAllPointsInDistance(p3, distance3);
+            var viable2026Points = viable2026fromP1.Intersect(viable2026fromP2).Intersect(viable2026fromP3);
+
+
+            var viableNextKeys = node1Distances.Keys.Intersect(node2Distances.Keys).Intersect(node3Distances.Keys).Except(new List<Node>() { node1, node2, node3 }).ToList();
+            int keyIndex = 0;
+
+            while (viable2026Points.Count() > 1)
+            {
+
+                //Triangulate new nodes we can define at 1 point, calc distances there to our target node and reduce viable points
+                var nextNode = viableNextKeys.ElementAt(keyIndex);
+                keyIndex++;
+
+                var d1 = node1Distances[nextNode];
+                var d2 = node2Distances[nextNode];
+                var d3 = node3Distances[nextNode];
+
+
+                var viableP1Points = GetAllPointsInDistance(p1, d1);
+                var viableP2Points = GetAllPointsInDistance(p2, d2);
+                var viableP3Points = GetAllPointsInDistance(p3, d3);
+
+                var viableNextNodePoints = viableP1Points.Intersect(viableP2Points).Intersect(viableP3Points);
+                if (viableNextNodePoints.Count() > 1)
+                    continue;
+
+                var newDistances = new Dictionary<Node, int>();
+                CalcDistances(nextNode, targetNode, 0, newDistances);
+                var newPoint = viableNextNodePoints.First();
+                var viablePointsFromNextNode = GetAllPointsInDistance(newPoint, newDistances[targetNode]);
+
+                viable2026Points = viable2026Points.Intersect(viablePointsFromNextNode);
+            }
+
+            var finalPoint = viable2026Points.First();
+            return $"{finalPoint.X},{finalPoint.Y}";
+
+        }
+
+        private HashSet<Point> GetAllPointsInDistance(Point p, int distance)
+        {
+            HashSet<Point> points = new HashSet<Point>();
+            //bottomleft counterclockwise
+            for (int i = 0; i < distance; i++)
+            {
+                points.Add(new Point(p.X + distance - i, p.Y + i));
+            }
+            //topright counterclockwise
+            for (int i = 0; i < distance; i++)
+            {
+                points.Add(new Point(p.X + i, p.Y - distance + i));
+            }
+            //bottomleft counterclockwise
+            for (int i = 0; i < distance; i++)
+            {
+                points.Add(new Point(p.X - i, p.Y + distance - i));
+            }
+            //topleft counterclockwise
+            for (int i = 0; i < distance; i++)
+            {
+                points.Add(new Point(p.X - distance + i, p.Y - i));
+            }
+            points.Add(new Point(p.X - distance, p.Y));
+            points.Add(new Point(p.X + distance, p.Y));
+            points.Add(new Point(p.X, p.Y + distance));
+            points.Add(new Point(p.X, p.Y - distance));
+            return points;
+        }
+
+
+        private void CalcDistances(Node currentNode, Node targetNode, int distanceTraveled, Dictionary<Node, int> calcedDistances)
         {
             if (distanceTraveled > estimatedDistance)
                 return;
@@ -79,9 +179,12 @@ namespace AdventOfCode2026
             else
                 calcedDistances.Add(currentNode, distanceTraveled);
 
+            if (currentNode == targetNode)
+                return;
+
             foreach (var nextNode in currentNode.ConnectedNodes)
             {
-                CalcDistances(nextNode, distanceTraveled + 1, calcedDistances);
+                CalcDistances(nextNode, targetNode, distanceTraveled + 1, calcedDistances);
             }
         }
 
